@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#146789">
-  <title>Cherry Hill 1st Elders Quorum</title>
+  <title>Elders Quorum</title>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
   <style>
     *, *::before, *::after {
@@ -244,6 +244,10 @@
       font-size: 0.875rem;
       color: var(--color-text-light);
       background: transparent;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     .visually-hidden {
@@ -579,7 +583,7 @@
     />
 
     <div class="header">
-      <h1>Cherry Hill 1st Elders Quorum</h1>
+      <h1 id="quorum-name">Elders Quorum</h1>
       <p class="scripture">
         "Therefore they did watch over their people, and did nourish them with things pertaining to righteousness."
         <cite>Mosiah 23:18</cite>
@@ -638,10 +642,31 @@
   </main>
 
   <script>
-    // ── Config ──
-    const INTERVIEW_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSM4nBsrNsbNXMgaLFoBC9oqM34ZAaP2HPAXX9NlDqnRkt3gQJNSp3V_Hg61X5Nua4ORtd_W_h_oXRz/pub?gid=0&single=true&output=csv';
-    const SERVICE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSRCZUPPNi6alSObBKZezvkq4kXqQMzQUWLuGblG3m3A4QtTAqTIVNx0r6aBco_nbhImIi9a2X8SOzB/pub?gid=0&single=true&output=csv';
-    const ORG_SLUG = 'cherry-hill-1st-elders-quorum';
+    // ══════════════════════════════════════
+    //  SETTINGS FOR THIS QUORUM: edit these
+    //  (see apps-script/SETUP.md)
+    // ══════════════════════════════════════
+
+    // Shown as the page heading and the browser tab title.
+    const QUORUM_NAME = 'Elders Quorum';
+
+    // NeetoCal organization: the part before ".neetocal.com" in your booking links.
+    const ORG_SLUG = '';
+
+    // "Publish to web" CSV link of the PUBLIC spreadsheet's "Public" tab.
+    const INTERVIEW_CSV_URL = '';
+
+    // "Publish to web" CSV link of the service opportunities sheet.
+    // Leave empty to hide the Service tab.
+    const SERVICE_CSV_URL = '';
+
+    // ══════════════════════════════════════
+
+    document.title = QUORUM_NAME;
+    document.getElementById('quorum-name').textContent = QUORUM_NAME;
+    if (!SERVICE_CSV_URL) document.querySelector('.tab-bar').hidden = true;
+
+    const COMPANION_COLUMNS = ['Companion 1', 'Companion 2', 'Companion 3'];
     const MAX_SUGGESTIONS = 5;
     const URGENT_DAYS = 14;
 
@@ -728,13 +753,14 @@
     });
 
     // Allow links like .../#service to open a tab directly.
-    activateTab(location.hash.slice(1) || 'interviews');
+    activateTab((SERVICE_CSV_URL && location.hash.slice(1)) || 'interviews');
 
     // ══════════════════════════════════════
     //  INTERVIEWS TAB
     // ══════════════════════════════════════
     let nameEntries = [];   // { name, folded, record }
     let interviewsLoaded = false;
+    let interviewsFailed = false;
     let activeIndex = -1;
 
     const input = document.getElementById('search-input');
@@ -750,7 +776,7 @@
       const entries = [];
       records.forEach(record => {
         if (!(record['Calendar ID'] || '').trim()) return;
-        ['Companion 1', 'Companion 2'].forEach(col => {
+        COMPANION_COLUMNS.forEach(col => {
           const name = (record[col] || '').trim().replace(/\s+/g, ' ');
           if (!name) return;
           const folded = normalize(name);
@@ -763,7 +789,9 @@
       return entries.sort((a, b) => a.name.localeCompare(b.name));
     }
 
-    fetchCsv(INTERVIEW_CSV_URL, ['Companion 1', 'Companion 2', 'Calendar ID'])
+    (INTERVIEW_CSV_URL && ORG_SLUG
+      ? fetchCsv(INTERVIEW_CSV_URL, ['Companion 1', 'Calendar ID'])
+      : Promise.reject(new Error('INTERVIEW_CSV_URL or ORG_SLUG is not set')))
       .then(records => {
         nameEntries = buildNameEntries(records);
         interviewsLoaded = true;
@@ -774,9 +802,13 @@
       .catch(err => {
         console.error('Error loading interview CSV', err);
         interviewsLoaded = true;
+        interviewsFailed = true;
         interviewSpinner.classList.add('hidden');
         clearSuggestions();
-        errorMsg.textContent = 'The name list could not be loaded. Please refresh the page.';
+        input.disabled = true;
+        errorMsg.textContent = (INTERVIEW_CSV_URL && ORG_SLUG)
+          ? 'The name list could not be loaded. Please refresh the page.'
+          : 'This page is not set up yet.';
         errorMsg.classList.add('visible');
       });
 
@@ -883,6 +915,7 @@
     }
 
     function handleInput() {
+      if (interviewsFailed) return;
       hideError();
       hideSchedule();
       clearSuggestions();
@@ -1080,7 +1113,9 @@
       return { upcoming, past };
     }
 
-    fetchCsv(SERVICE_CSV_URL, ['Assignment', 'Date'])
+    (SERVICE_CSV_URL
+      ? fetchCsv(SERVICE_CSV_URL, ['Assignment', 'Date'])
+      : Promise.resolve([]))
       .then(rows => {
         serviceItems = rows.map(toServiceItem);
         serviceSpinner.classList.add('hidden');
