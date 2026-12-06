@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#146789">
-  <title>Cherry Hill 1st Ward</title>
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <title>Cherry Hill 1st Elders Quorum</title>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -21,13 +21,15 @@
       --color-primary: #146789;
       --color-primary-hover: #0d4f6a;
       --color-text: #2c3e50;
-      --color-text-light: #6b7c8d;
+      --color-text-light: #566676;
       --color-accent: #a8e6cf;
       --color-accent-light: #dcedc1;
       --color-error: #e74c3c;
       --color-border: #e0ddd5;
       --color-success: #27ae60;
       --color-warning: #f39c12;
+      --color-warning-text: #a3580a;
+      --color-success-text: #1e7b45;
       --radius-sm: 0.5rem;
       --radius-md: 0.75rem;
       --radius-lg: 1rem;
@@ -237,6 +239,22 @@
       background: var(--color-accent-light);
     }
 
+    .suggestions li.hint {
+      cursor: default;
+      font-size: 0.875rem;
+      color: var(--color-text-light);
+      background: transparent;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
     .highlight {
       background-color: var(--color-accent);
       border-radius: 2px;
@@ -247,6 +265,8 @@
     .schedule-btn {
       display: none;
       width: 100%;
+      text-align: center;
+      text-decoration: none;
       padding: 1rem 1.5rem;
       font-size: 1.0625rem;
       font-weight: 600;
@@ -373,8 +393,36 @@
     }
 
     .spots-badge.available {
-      background: rgba(39, 174, 96, 0.1);
-      color: var(--color-success);
+      background: #e9f5ee;
+      color: var(--color-success-text);
+    }
+
+    .spots-badge.muted {
+      background: #eef0f2;
+      color: var(--color-text-light);
+    }
+
+    .service-card.inactive {
+      background: #f6f4ef;
+      box-shadow: none;
+    }
+
+    .service-card.inactive .service-card-header {
+      color: var(--color-text-light);
+    }
+
+    .service-detail a {
+      color: inherit;
+    }
+
+    .service-section-label {
+      width: 100%;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text-light);
+      margin-top: 0.5rem;
     }
 
     .service-card.urgent {
@@ -388,7 +436,7 @@
       gap: 0.375rem;
       font-size: 0.8125rem;
       font-weight: 700;
-      color: var(--color-warning);
+      color: var(--color-warning-text);
       margin-bottom: 0.5rem;
     }
 
@@ -527,7 +575,7 @@
     <img
       class="logo"
       src="https://assets-cdn.neetocal.com//rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6ImNiNmM5MTVlLWU5NjctNGViNS1iZWE4LWU1ZGEyOGVhMWRlNyIsInB1ciI6ImJsb2JfaWQifX0=--7c709913d60d42535917841474e2ca5398e8419c/Christ-Church-Symbol_JS-GId0t8.png"
-      alt="Church Logo"
+      alt="Church symbol"
     />
 
     <div class="header">
@@ -540,17 +588,18 @@
 
     <!-- Tab Navigation -->
     <nav class="tab-bar" role="tablist">
-      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-interviews" data-tab="interviews">Interviews</button>
-      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-service" data-tab="service">Service</button>
+      <button class="tab-btn active" role="tab" id="tabbtn-interviews" aria-selected="true" aria-controls="tab-interviews" data-tab="interviews">Interviews</button>
+      <button class="tab-btn" role="tab" id="tabbtn-service" aria-selected="false" aria-controls="tab-service" data-tab="service" tabindex="-1">Service</button>
     </nav>
 
     <!-- Interviews Tab -->
-    <div class="tab-panel active" id="tab-interviews" role="tabpanel">
+    <div class="tab-panel active" id="tab-interviews" role="tabpanel" aria-labelledby="tabbtn-interviews">
       <div class="search-wrapper">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/>
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
+        <label class="visually-hidden" for="search-input">Search your name</label>
         <input
           type="search"
           class="search-input"
@@ -558,99 +607,226 @@
           placeholder="Search your name..."
           autocomplete="off"
           autocorrect="off"
+          autocapitalize="off"
           spellcheck="false"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="suggestions"
+          aria-describedby="error-msg"
         />
-        <ul class="suggestions" id="suggestions" role="listbox"></ul>
-        <p class="error-msg" id="error-msg">Check spelling and try again</p>
+        <ul class="suggestions" id="suggestions" role="listbox" aria-label="Matching names"></ul>
+        <p class="error-msg" id="error-msg" aria-live="polite">Check spelling and try again</p>
       </div>
 
-      <div class="spinner" id="interview-spinner" aria-label="Loading"></div>
+      <div class="spinner" id="interview-spinner" role="status" aria-label="Loading names"></div>
 
-      <button class="schedule-btn" id="open-popup-button">
+      <a class="schedule-btn" id="schedule-link" href="#" target="_blank" rel="noopener noreferrer">
         Schedule Ministering Interview
-      </button>
+      </a>
     </div>
 
     <!-- Service Tab -->
-    <div class="tab-panel" id="tab-service" role="tabpanel">
+    <div class="tab-panel" id="tab-service" role="tabpanel" aria-labelledby="tabbtn-service">
       <div class="service-filter">
-        <button class="filter-btn active" data-filter="available">Available</button>
-        <button class="filter-btn" data-filter="all">All</button>
+        <button class="filter-btn active" data-filter="available" aria-pressed="true">Available</button>
+        <button class="filter-btn" data-filter="all" aria-pressed="false">All</button>
       </div>
-      <div class="spinner" id="service-spinner" aria-label="Loading"></div>
+      <div class="spinner" id="service-spinner" role="status" aria-label="Loading service opportunities"></div>
       <div class="service-list" id="service-list"></div>
     </div>
   </main>
-
-  <!-- NeetoCal embed loader -->
-  <script>window.neetoCal = window.neetoCal || { embed: function(){(neetoCal.q=neetoCal.q||[]).push(arguments)} };</script>
-  <script async src="https://cdn.neetocal.com/javascript/embed.js"></script>
 
   <script>
     // ── Config ──
     const INTERVIEW_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSM4nBsrNsbNXMgaLFoBC9oqM34ZAaP2HPAXX9NlDqnRkt3gQJNSp3V_Hg61X5Nua4ORtd_W_h_oXRz/pub?gid=0&single=true&output=csv';
     const SERVICE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSRCZUPPNi6alSObBKZezvkq4kXqQMzQUWLuGblG3m3A4QtTAqTIVNx0r6aBco_nbhImIi9a2X8SOzB/pub?gid=0&single=true&output=csv';
     const ORG_SLUG = 'cherry-hill-1st-elders-quorum';
-    const WARD_NAME = '1st Ward';
+    const MAX_SUGGESTIONS = 5;
+    const URGENT_DAYS = 14;
+
+    // ── Helpers ──
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Only allow http(s) links from the sheet.
+    function safeUrl(value) {
+      const url = String(value || '').trim();
+      return /^https?:\/\//i.test(url) ? url : '';
+    }
+
+    // Lowercase and strip accents from a single character ("ã" -> "a").
+    function foldChar(ch) {
+      return ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    }
+
+    // Normalize text for matching: no accents, no punctuation, single spaces.
+    function normalize(text) {
+      return Array.from(String(text || '')).map(foldChar).join('')
+        .replace(/[.,]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function fetchCsv(url, requiredColumns) {
+      return fetch(url + '&_t=' + Date.now())
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(text => new Promise((resolve, reject) => {
+          Papa.parse(text, {
+            header: true,
+            skipEmptyLines: true,
+            transformHeader: h => h.trim(),
+            complete: res => {
+              const fields = res.meta.fields || [];
+              const missing = requiredColumns.filter(c => !fields.includes(c));
+              if (missing.length) reject(new Error('Missing columns: ' + missing.join(', ')));
+              else resolve(res.data);
+            },
+            error: reject
+          });
+        }));
+    }
 
     // ── Tabs ──
-    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
     const tabPanels = document.querySelectorAll('.tab-panel');
 
-    tabBtns.forEach(btn => {
+    function activateTab(name, focus) {
+      const btn = tabBtns.find(b => b.dataset.tab === name);
+      if (!btn) return;
+      tabBtns.forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+      });
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+      if (focus) btn.focus();
+    }
+
+    tabBtns.forEach((btn, i) => {
       btn.addEventListener('click', () => {
-        tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-        tabPanels.forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        activateTab(btn.dataset.tab);
+        history.replaceState(null, '', '#' + btn.dataset.tab);
+      });
+      btn.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = tabBtns[(i + (e.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length];
+        activateTab(next.dataset.tab, true);
+        history.replaceState(null, '', '#' + next.dataset.tab);
       });
     });
+
+    // Allow links like .../#service to open a tab directly.
+    activateTab(location.hash.slice(1) || 'interviews');
 
     // ══════════════════════════════════════
     //  INTERVIEWS TAB
     // ══════════════════════════════════════
-    let interviewRecords = [];
+    let nameEntries = [];   // { name, folded, record }
+    let interviewsLoaded = false;
     let activeIndex = -1;
 
     const input = document.getElementById('search-input');
     const suggestionsEl = document.getElementById('suggestions');
     const interviewSpinner = document.getElementById('interview-spinner');
-    const openBtn = document.getElementById('open-popup-button');
+    const scheduleLink = document.getElementById('schedule-link');
     const errorMsg = document.getElementById('error-msg');
 
-    fetch(INTERVIEW_CSV_URL + '&_t=' + Date.now())
-      .then(res => res.text())
-      .then(csvText => {
-        Papa.parse(csvText, {
-          header: true,
-          skipEmptyLines: true,
-          transformHeader: h => h.trim(),
-          complete: (res) => {
-            interviewRecords = res.data;
-            interviewSpinner.classList.add('hidden');
-          }
+    // One entry per distinct name + calendar. Rows that list the same
+    // person as both companions produce a single entry.
+    function buildNameEntries(records) {
+      const seen = new Set();
+      const entries = [];
+      records.forEach(record => {
+        if (!(record['Calendar ID'] || '').trim()) return;
+        ['Companion 1', 'Companion 2'].forEach(col => {
+          const name = (record[col] || '').trim().replace(/\s+/g, ' ');
+          if (!name) return;
+          const folded = normalize(name);
+          const key = folded + '|' + record['Calendar ID'].trim();
+          if (seen.has(key)) return;
+          seen.add(key);
+          entries.push({ name, folded, record });
         });
+      });
+      return entries.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    fetchCsv(INTERVIEW_CSV_URL, ['Companion 1', 'Companion 2', 'Calendar ID'])
+      .then(records => {
+        nameEntries = buildNameEntries(records);
+        interviewsLoaded = true;
+        interviewSpinner.classList.add('hidden');
+        // Someone may have started typing while the list was loading.
+        if (input.value.trim()) handleInput();
       })
       .catch(err => {
         console.error('Error loading interview CSV', err);
+        interviewsLoaded = true;
         interviewSpinner.classList.add('hidden');
-        errorMsg.textContent = 'Failed to load data. Please refresh.';
+        clearSuggestions();
+        errorMsg.textContent = 'The name list could not be loaded. Please refresh the page.';
         errorMsg.classList.add('visible');
       });
 
-    function escapeRegex(str) {
-      return str.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+    // Highlight each query word inside the display name, accent-insensitively.
+    function highlightName(name, tokens) {
+      const chars = Array.from(name);
+      const foldedChars = chars.map(foldChar);
+      // Only highlight when folding keeps one character per character.
+      if (foldedChars.some(c => c.length !== 1)) return escapeHtml(name);
+      const folded = foldedChars.join('');
+      const mask = new Array(chars.length).fill(false);
+      tokens.forEach(t => {
+        let idx = folded.indexOf(t);
+        while (idx !== -1) {
+          for (let k = idx; k < idx + t.length; k++) mask[k] = true;
+          idx = folded.indexOf(t, idx + 1);
+        }
+      });
+      let html = '';
+      let open = false;
+      chars.forEach((ch, i) => {
+        if (mask[i] && !open) { html += '<span class="highlight">'; open = true; }
+        if (!mask[i] && open) { html += '</span>'; open = false; }
+        html += escapeHtml(ch);
+      });
+      if (open) html += '</span>';
+      return html;
     }
 
-    function highlightMatch(text, query) {
-      const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
-      return text.replace(regex, '<span class="highlight">$1</span>');
+    function getMatches(query) {
+      const tokens = query.split(' ').filter(Boolean);
+      const matches = nameEntries.filter(e => tokens.every(t => e.folded.includes(t)));
+      // Names that start with what was typed come first.
+      matches.sort((a, b) => {
+        const aw = a.folded.startsWith(query) || a.folded.split(' ').some(w => w.startsWith(tokens[0]));
+        const bw = b.folded.startsWith(query) || b.folded.split(' ').some(w => w.startsWith(tokens[0]));
+        return (bw - aw) || a.name.localeCompare(b.name);
+      });
+      return { matches, tokens };
+    }
+
+    function setExpanded(open) {
+      input.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
     function clearSuggestions() {
       suggestionsEl.innerHTML = '';
       activeIndex = -1;
+      input.removeAttribute('aria-activedescendant');
+      setExpanded(false);
     }
 
     function hideError() {
@@ -665,67 +841,40 @@
       clearSuggestions();
     }
 
-    let currentCalendarUrl = '';
-
-    function loadCalendar(calendarId) {
-      currentCalendarUrl = `https://${ORG_SLUG}.neetocal.com/${calendarId}`;
-      openBtn.classList.add('visible');
-
-      try {
-        window.neetoCal.embed({
-          type: 'elementClick',
-          id: calendarId,
-          organization: ORG_SLUG,
-          elementSelector: '#open-popup-button'
-        });
-      } catch (e) {
-        console.warn('NeetoCal embed failed, using direct link fallback');
-      }
-
-      // Detect iframe refused-to-connect and fall back to direct link
-      openBtn.onclick = function () {
-        setTimeout(() => {
-          const iframe = document.querySelector('iframe[src*="neetocal"]');
-          if (!iframe) {
-            window.open(currentCalendarUrl, '_blank', 'noopener,noreferrer');
-          }
-        }, 1500);
-      };
+    function hideSchedule() {
+      scheduleLink.classList.remove('visible');
+      scheduleLink.setAttribute('href', '#');
     }
 
-    function selectItem(record, displayName) {
-      input.value = displayName;
+    // The schedule control is a plain link to the district leader's NeetoCal
+    // booking page. It opens in a new tab on every device and is rebuilt
+    // for each selection, so a previous selection can never be reused.
+    function showSchedule(record) {
+      const calendarId = encodeURIComponent((record['Calendar ID'] || '').trim());
+      const leader = (record['District'] || '').trim();
+      scheduleLink.href = `https://${ORG_SLUG}.neetocal.com/${calendarId}`;
+      scheduleLink.textContent = leader
+        ? `Schedule Ministering Interview with ${leader}`
+        : 'Schedule Ministering Interview';
+      scheduleLink.classList.add('visible');
+    }
+
+    function selectEntry(entry) {
+      input.value = entry.name;
       clearSuggestions();
-      loadCalendar(record['Calendar ID']);
+      hideError();
+      showSchedule(entry.record);
     }
 
-    function getMatches(query) {
-      return interviewRecords.filter(r =>
-        (r['Companion 1'] && r['Companion 1'].toLowerCase().includes(query)) ||
-        (r['Companion 2'] && r['Companion 2'].toLowerCase().includes(query))
-      );
+    function addHint(text) {
+      const li = document.createElement('li');
+      li.className = 'hint';
+      li.setAttribute('role', 'presentation');
+      li.textContent = text;
+      suggestionsEl.appendChild(li);
     }
 
-    function renderSuggestions(query) {
-      clearSuggestions();
-      openBtn.classList.remove('visible');
-      if (!query || !interviewRecords.length) return;
-      const matches = getMatches(query);
-      if (!matches.length) return;
-      const suggestions = [];
-      matches.forEach((r) => {
-        const name1 = r['Companion 1'] || '';
-        const name2 = r['Companion 2'] || '';
-        if (name1.toLowerCase().includes(query)) suggestions.push({ record: r, name: name1 });
-        if (name2.toLowerCase().includes(query)) suggestions.push({ record: r, name: name2 });
-      });
-      suggestions.slice(0, 5).forEach(({ record, name }) => {
-        const li = document.createElement('li');
-        li.setAttribute('role', 'option');
-        li.innerHTML = highlightMatch(name, query);
-        li.addEventListener('click', () => selectItem(record, name));
-        suggestionsEl.appendChild(li);
-      });
+    function keepSuggestionsInView() {
       const listBottom = suggestionsEl.getBoundingClientRect().bottom + window.scrollY + 24;
       const viewportBottom = window.scrollY + window.innerHeight;
       if (listBottom > viewportBottom) {
@@ -733,38 +882,92 @@
       }
     }
 
-    input.addEventListener('input', () => {
+    function handleInput() {
       hideError();
-      renderSuggestions(input.value.trim().toLowerCase());
-    });
+      hideSchedule();
+      clearSuggestions();
+      const query = normalize(input.value);
+      if (!query) return;
+
+      if (!interviewsLoaded) {
+        addHint('Loading names…');
+        setExpanded(true);
+        return;
+      }
+      if (!nameEntries.length) return;
+
+      const { matches, tokens } = getMatches(query);
+
+      // A full, exact name selects itself.
+      const exact = matches.filter(e => e.folded === query);
+      if (exact.length === 1) {
+        showSchedule(exact[0].record);
+        if (matches.length === 1) return;
+      }
+
+      if (!matches.length) {
+        addHint('No matching names yet. Check the spelling.');
+        setExpanded(true);
+        keepSuggestionsInView();
+        return;
+      }
+
+      matches.slice(0, MAX_SUGGESTIONS).forEach((entry, i) => {
+        const li = document.createElement('li');
+        li.id = 'suggestion-' + i;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.innerHTML = highlightName(entry.name, tokens);
+        li.addEventListener('click', () => selectEntry(entry));
+        suggestionsEl.appendChild(li);
+      });
+      if (matches.length > MAX_SUGGESTIONS) {
+        addHint(`${matches.length - MAX_SUGGESTIONS} more. Keep typing to narrow the list.`);
+      }
+      setExpanded(true);
+      keepSuggestionsInView();
+    }
+
+    input.addEventListener('input', handleInput);
 
     input.addEventListener('keydown', e => {
-      const items = suggestionsEl.querySelectorAll('li');
+      const items = suggestionsEl.querySelectorAll('li[role="option"]');
       if (e.key === 'ArrowDown') {
+        if (!items.length) return;
         e.preventDefault();
         activeIndex = Math.min(activeIndex + 1, items.length - 1);
         updateActive(items);
       } else if (e.key === 'ArrowUp') {
+        if (!items.length) return;
         e.preventDefault();
         activeIndex = Math.max(activeIndex - 1, 0);
         updateActive(items);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (activeIndex >= 0 && items[activeIndex]) { items[activeIndex].click(); return; }
-        const val = input.value.trim().toLowerCase();
-        const exact = interviewRecords.find(r =>
-          (r['Companion 1'] && r['Companion 1'].toLowerCase() === val) ||
-          (r['Companion 2'] && r['Companion 2'].toLowerCase() === val)
-        );
-        if (!exact) { showError('Check spelling and try again'); }
-        else { clearSuggestions(); loadCalendar(exact['Calendar ID']); }
-      } else if (e.key === 'Escape') { clearSuggestions(); }
+        if (!interviewsLoaded) return;
+        const query = normalize(input.value);
+        if (!query) return;
+        const { matches } = getMatches(query);
+        const exact = matches.filter(m => m.folded === query);
+        if (exact.length === 1) selectEntry(exact[0]);
+        else if (matches.length === 1) selectEntry(matches[0]);
+        else if (!matches.length) showError('Check spelling and try again');
+        else if (items[0]) { activeIndex = 0; updateActive(items); }
+      } else if (e.key === 'Escape') {
+        clearSuggestions();
+      }
     });
 
     function updateActive(items) {
       items.forEach((li, i) => {
-        li.classList.toggle('active', i === activeIndex);
-        if (i === activeIndex) li.scrollIntoView({ block: 'nearest' });
+        const on = i === activeIndex;
+        li.classList.toggle('active', on);
+        li.setAttribute('aria-selected', on ? 'true' : 'false');
+        if (on) {
+          li.scrollIntoView({ block: 'nearest' });
+          input.setAttribute('aria-activedescendant', li.id);
+        }
       });
     }
 
@@ -775,7 +978,7 @@
     // ══════════════════════════════════════
     //  SERVICE OPPORTUNITIES TAB
     // ══════════════════════════════════════
-    let serviceRecords = [];
+    let serviceItems = [];
     let serviceFilter = 'available';
 
     const serviceSpinner = document.getElementById('service-spinner');
@@ -784,122 +987,194 @@
 
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        filterBtns.forEach(b => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
         serviceFilter = btn.dataset.filter;
         renderServiceList();
       });
     });
 
-    fetch(SERVICE_CSV_URL + '&_t=' + Date.now())
-      .then(res => res.text())
-      .then(csvText => {
-        Papa.parse(csvText, {
-          header: true,
-          skipEmptyLines: true,
-          transformHeader: h => h.trim(),
-          complete: (res) => {
-            serviceRecords = res.data;
-            serviceSpinner.classList.add('hidden');
-            renderServiceList();
-          }
-        });
+    function startOfToday() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+    // Parse the sheet's Date column the same way in every browser.
+    // Handles 1/7/2026, 2026-01-07, "January 7, 2026", "Jan 7" and similar.
+    // Returns a local midnight Date, or null when the value can't be read.
+    function parseSheetDate(value) {
+      const str = String(value || '').trim();
+      if (!str) return null;
+      let y, m, d, m2;
+      if ((m2 = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) {
+        y = +m2[1]; m = +m2[2]; d = +m2[3];
+      } else if ((m2 = str.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?/))) {
+        m = +m2[1]; d = +m2[2]; y = m2[3] ? +m2[3] : null;
+        if (y !== null && y < 100) y += 2000;
+      } else if ((m2 = str.match(/([A-Za-z]{3,})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/))) {
+        m = MONTHS.indexOf(m2[1].slice(0, 3).toLowerCase()) + 1;
+        d = +m2[2]; y = m2[3] ? +m2[3] : null;
+        if (!m) return null;
+      } else {
+        return null;
+      }
+      if (y === null) {
+        // No year given: use the closest occurrence to today.
+        const today = startOfToday();
+        y = today.getFullYear();
+        const candidate = new Date(y, m - 1, d);
+        const sixMonths = 183 * 24 * 60 * 60 * 1000;
+        if (today - candidate > sixMonths) y += 1;
+        else if (candidate - today > sixMonths) y -= 1;
+      }
+      const date = new Date(y, m - 1, d);
+      if (date.getMonth() !== m - 1 || date.getDate() !== d) return null;
+      return date;
+    }
+
+    function formatDate(date, raw, day) {
+      if (!date) return [day, raw].filter(Boolean).join(' ') || 'TBD';
+      const opts = { weekday: 'long', month: 'long', day: 'numeric' };
+      if (date.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+      return date.toLocaleDateString('en-US', opts);
+    }
+
+    function formatShift(value) {
+      const str = String(value || '').trim();
+      return str ? str.replace(/\b(am|pm)\b/gi, s => s.toUpperCase()) : 'TBD';
+    }
+
+    function toNumber(value) {
+      const n = parseInt(String(value || '').replace(/[^\d-]/g, ''), 10);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function toServiceItem(row) {
+      const unit = (row['Unit Assigned'] || '').trim();
+      const allWards = unit.toLowerCase().includes('all ward');
+      const needed = allWards ? toNumber(row['# per ward']) : toNumber(row['# of People']);
+      const signedUp = toNumber(row['# Signed Up']);
+      const date = parseSheetDate(row['Date']);
+      const today = startOfToday();
+      const daysAway = date ? Math.round((date - today) / 86400000) : null;
+      const isPast = daysAway !== null && daysAway < 0;
+      const spotsLeft = Math.max(needed - signedUp, 0);
+      const isFilled = needed > 0 && spotsLeft === 0;
+      return {
+        row, unit, date, isPast, isFilled, spotsLeft, needed,
+        isOpen: !isPast && needed > 0 && !isFilled,
+        isUrgent: !isPast && !isFilled && needed > 0 && daysAway !== null && daysAway <= URGENT_DAYS
+      };
+    }
+
+    // Upcoming (and undated) soonest first, then past most recent first.
+    function sortServiceItems(items) {
+      const upcoming = items.filter(i => !i.isPast)
+        .sort((a, b) => (a.date ? a.date : Infinity) - (b.date ? b.date : Infinity));
+      const past = items.filter(i => i.isPast).sort((a, b) => b.date - a.date);
+      return { upcoming, past };
+    }
+
+    fetchCsv(SERVICE_CSV_URL, ['Assignment', 'Date'])
+      .then(rows => {
+        serviceItems = rows.map(toServiceItem);
+        serviceSpinner.classList.add('hidden');
+        renderServiceList();
       })
       .catch(err => {
         console.error('Error loading service CSV', err);
         serviceSpinner.classList.add('hidden');
-        serviceList.innerHTML = '<p class="service-empty">Failed to load opportunities. Please refresh.</p>';
+        serviceList.innerHTML = '<p class="service-empty">Service opportunities could not be loaded. Please refresh the page.</p>';
       });
 
-    function getNeeded(row) {
-      const unit = (row['Unit Assigned'] || '').trim();
-      if (unit.toLowerCase().includes('all ward')) {
-        return parseInt(row['# per ward'], 10) || 0;
+    const ICONS = {
+      location: '<svg class="service-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+      date: '<svg class="service-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+      time: '<svg class="service-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      unit: '<svg class="service-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      alert: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+    };
+
+    function locationHtml(location) {
+      const text = String(location || '').trim();
+      if (!text) return 'TBD';
+      const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(text);
+      return `<a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>`;
+    }
+
+    function renderCard(item) {
+      const r = item.row;
+      const signupUrl = safeUrl(r['Sign up']);
+      let footer = '';
+      if (item.isPast) {
+        footer = '<span class="spots-badge muted">Past</span>';
+      } else if (item.isFilled) {
+        footer = '<span class="spots-badge muted">Filled</span>';
+      } else {
+        if (item.needed > 0) {
+          footer += `<span class="spots-badge available">${item.spotsLeft} spot${item.spotsLeft !== 1 ? 's' : ''} left</span>`;
+        }
+        if (signupUrl) {
+          footer += `<a class="signup-link" href="${escapeHtml(signupUrl)}" target="_blank" rel="noopener noreferrer">Sign Up</a>`;
+        }
       }
-      return parseInt(row['# of People'], 10) || 0;
+
+      const card = document.createElement('div');
+      card.className = 'service-card'
+        + (item.isUrgent ? ' urgent' : '')
+        + (item.isPast || item.isFilled ? ' inactive' : '');
+      card.innerHTML = `
+        ${item.isUrgent ? `<div class="help-needed-banner">${ICONS.alert} Help Needed</div>` : ''}
+        <div class="service-card-header">${escapeHtml(r['Assignment'] || 'Service Opportunity')}</div>
+        <div class="service-card-details">
+          <div class="service-detail">${ICONS.location}<span>${locationHtml(r['Location'])}</span></div>
+          <div class="service-detail">${ICONS.date}<span>${escapeHtml(formatDate(item.date, r['Date'], r['Day']))}</span></div>
+          <div class="service-detail">${ICONS.time}<span>${escapeHtml(formatShift(r['Shift Time']))}</span></div>
+          ${item.unit ? `<div class="service-detail">${ICONS.unit}<span>${escapeHtml(item.unit)}</span></div>` : ''}
+        </div>
+        ${footer ? `<div class="service-card-footer">${footer}</div>` : ''}
+      `;
+      return card;
     }
 
-    function getSignedUp(row) {
-      return parseInt(row['# Signed Up'], 10) || 0;
-    }
-
-    function isWithinTwoWeeks(dateStr) {
-      if (!dateStr) return false;
-      const parsed = new Date(dateStr);
-      if (isNaN(parsed)) return false;
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      parsed.setHours(0, 0, 0, 0);
-      const diffMs = parsed - now;
-      return diffMs >= 0 && diffMs <= 14 * 24 * 60 * 60 * 1000;
+    function addSectionLabel(text) {
+      const h = document.createElement('h2');
+      h.className = 'service-section-label';
+      h.textContent = text;
+      serviceList.appendChild(h);
     }
 
     function renderServiceList() {
       serviceList.innerHTML = '';
+      const { upcoming, past } = sortServiceItems(serviceItems);
 
-      let filtered = serviceRecords;
       if (serviceFilter === 'available') {
-        filtered = serviceRecords.filter(r => {
-          const needed = getNeeded(r);
-          const signedUp = getSignedUp(r);
-          return needed > 0 && signedUp < needed;
-        });
-      }
-
-      if (!filtered.length) {
-        serviceList.innerHTML = serviceFilter === 'available'
-          ? '<p class="service-empty">All opportunities are currently filled. Check back soon!</p>'
-          : '<p class="service-empty">No service opportunities found.</p>';
+        const open = upcoming.filter(i => i.isOpen);
+        if (!open.length) {
+          serviceList.innerHTML = '<p class="service-empty">There are no open service opportunities right now. Check back soon!</p>';
+          return;
+        }
+        open.forEach(i => serviceList.appendChild(renderCard(i)));
         return;
       }
 
-      filtered.forEach(r => {
-        const needed = getNeeded(r);
-        const signedUp = getSignedUp(r);
-        const spotsLeft = Math.max(needed - signedUp, 0);
-        const isFilled = spotsLeft <= 0;
-        const isUrgent = !isFilled && isWithinTwoWeeks(r['Date']);
-
-        const card = document.createElement('div');
-        card.className = 'service-card' + (isUrgent ? ' urgent' : '');
-        if (isFilled) card.style.opacity = '0.55';
-
-        const signupUrl = (r['Sign up'] || '').trim();
-        const signupBtn = signupUrl && !isFilled
-          ? `<a class="signup-link" href="${signupUrl}" target="_blank" rel="noopener noreferrer">Sign Up</a>`
-          : isFilled
-            ? '<span class="spots-badge" style="background:rgba(108,117,125,0.1);color:#6b7c8d;">Filled</span>'
-            : '';
-
-        const urgentBanner = isUrgent
-          ? `<div class="help-needed-banner"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Help Needed</div>`
-          : '';
-
-        card.innerHTML = `
-          ${urgentBanner}
-          <div class="service-card-header">${r['Assignment'] || 'Service Opportunity'}</div>
-          <div class="service-card-details">
-            <div class="service-detail">
-              <svg class="service-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>${r['Location'] || 'TBD'}</span>
-            </div>
-            <div class="service-detail">
-              <svg class="service-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span>${r['Day'] || ''} ${r['Date'] || 'TBD'}</span>
-            </div>
-            <div class="service-detail">
-              <svg class="service-detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>${r['Shift Time'] || 'TBD'}</span>
-            </div>
-          </div>
-          <div class="service-card-footer">
-            ${!isFilled ? `<span class="spots-badge available">${spotsLeft} spot${spotsLeft !== 1 ? 's' : ''} left</span>` : ''}
-            ${signupBtn}
-          </div>
-        `;
-
-        serviceList.appendChild(card);
-      });
+      if (!upcoming.length && !past.length) {
+        serviceList.innerHTML = '<p class="service-empty">No service opportunities found.</p>';
+        return;
+      }
+      if (upcoming.length) {
+        addSectionLabel('Upcoming');
+        upcoming.forEach(i => serviceList.appendChild(renderCard(i)));
+      }
+      if (past.length) {
+        addSectionLabel('Past');
+        past.forEach(i => serviceList.appendChild(renderCard(i)));
+      }
     }
   </script>
 </body>
